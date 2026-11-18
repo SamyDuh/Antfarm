@@ -6,7 +6,8 @@ TagManager:
   tags:
   - Food
   - Ant
-  - Wall
+  - DestructableWall
+  - Indesctructable Wall
   layers:
   - Default
   - TransparentFX
@@ -14,7 +15,7 @@ TagManager:
   - 
   - Water
   - UI
-  - 
+  - Wall
   - 
   - 
   - 

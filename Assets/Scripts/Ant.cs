@@ -4,26 +4,76 @@ using Unity.MLAgents.Actuators;
 using Unity.MLAgents.Sensors;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Tilemaps;
 
 public class Ant : Agent    
 {
 
+    [Header("Ant Parameters")]
     [Tooltip("Rate at which an ant moves")] [SerializeField] float moveSpeed = 5.0f;
     [Tooltip("Rate at which an ant digs through blocked tiles")] [SerializeField] float digSpeed = 1.0f;
     [Tooltip("Range at which an ant can read nearby tile information")][SerializeField] int visionRange = 4;
-    [Tooltip("Range at which an ant can detect nearby food")][SerializeField] int smellRange = 10;
+    [Tooltip("Range at which an ant can detect nearby food")][SerializeField] int smellRange = 3;
+
+
+    [Header("Object References")]
+    [SerializeField] BoxCollider2D digCollider;
+    [SerializeField] CircleCollider2D smellCollider;
+
 
     private Vector2 velocity;
 
     private SpriteRenderer antSprite;
     private Rigidbody2D rb;
 
+    private Vector2 direction;
+
     private void Start()
     {
         antSprite = GetComponent<SpriteRenderer>();
         rb = GetComponent<Rigidbody2D>();
 
-        if( antSprite == null || rb == null ) { Debug.Log("One or more assets could not be referenced by" + this.gameObject.name); return; }
+        if( antSprite == null || rb == null || !digCollider  || !smellCollider) { Debug.Log("One or more assets could not be referenced by" + this.gameObject.name); return; }
+
+        smellCollider.radius = smellRange;
+
+    }
+
+
+    public void Update()
+    {
+        
+        if (direction == null) return;
+
+        Vector2 newDir = direction;
+
+        if (direction.x > 0) newDir.x = 1;
+        else if (direction.x < 0) newDir.x = -1;
+        else newDir.x = 0;
+
+        if (direction.y > 0) newDir.y = 1;
+        else if (direction.y < 0) newDir.y = -1;
+        else newDir.y = 0;
+
+        Debug.Log(newDir);
+
+        switch((newDir.x,newDir.y))
+        {
+            case (0, 1):
+                transform.rotation = Quaternion.Euler(0f, 0f, 0f);
+                break;
+            case (0, -1):
+                transform.rotation = Quaternion.Euler(0f, 0f, 180f);
+                break;
+            case (1, 0):
+                transform.rotation = Quaternion.Euler(0f, 0f, 270f);
+                break;
+            case (-1,0):
+                transform.rotation = Quaternion.Euler(0f, 0f, 90f);
+                break;
+            default:
+                break;
+        }
     }
 
     public override void OnEpisodeBegin()
@@ -49,8 +99,38 @@ public class Ant : Agent
         float movementX = actions.ContinuousActions[0];
         float movementY = actions.ContinuousActions[1];
 
-        Vector2 movement = new Vector2 (movementX, movementY).normalized * moveSpeed;
+        bool breakButton = actions.DiscreteActions[0] == 1 ? true : false;
+
+        if (Mathf.Abs(movementX) > Mathf.Abs(movementY)) movementY = 0;
+        else movementX = 0;
+
+        direction = new Vector2(movementX, movementY).normalized;
+
+        Vector2 movement = direction * moveSpeed;
         rb.linearVelocity = movement;
+
+        if (breakButton) BreakWall();
+
+
+    }
+
+
+    private void BreakWall()
+    {
+
+        ContactFilter2D filter = new ContactFilter2D();
+        List<Collider2D> colliders = new List<Collider2D>();
+
+        filter.SetLayerMask(LayerMask.GetMask("Wall"));
+        
+
+        digCollider.Overlap(filter, colliders);
+
+        if (colliders.Count <= 0) return;
+
+        Tilemap destructableTilemap = colliders[0].gameObject.GetComponent<Tilemap>();
+
+        destructableTilemap.SetTile(destructableTilemap.WorldToCell(digCollider.transform.position), null);
 
     }
 
