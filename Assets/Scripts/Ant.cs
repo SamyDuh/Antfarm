@@ -30,10 +30,13 @@ public class Ant : Agent
 
     private void Start()
     {
+
         antSprite = GetComponent<SpriteRenderer>();
         rb = GetComponent<Rigidbody2D>();
 
+
         if( antSprite == null || rb == null || !digCollider  || !smellCollider) { Debug.Log("One or more assets could not be referenced by" + this.gameObject.name); return; }
+
 
         smellCollider.radius = smellRange;
 
@@ -86,7 +89,9 @@ public class Ant : Agent
 
         //List<Tile> surroundings = CheckSurroundings();
 
-        sensor.AddObservation(transform.position);
+        sensor.AddObservation(transform.position); // 1-3: Ant position
+
+        sensor.AddObservation(SmellForFruit()); // 4-6: Fruit position
 
         //sensor.AddObservation(surroundings);
 
@@ -121,7 +126,7 @@ public class Ant : Agent
         ContactFilter2D filter = new ContactFilter2D();
         List<Collider2D> colliders = new List<Collider2D>();
 
-        filter.SetLayerMask(LayerMask.GetMask("Wall"));
+        filter.SetLayerMask(LayerMask.GetMask("DestructableWall"));
         
 
         digCollider.Overlap(filter, colliders);
@@ -144,6 +149,21 @@ public class Ant : Agent
     {
         if (velocity == null) return;
 
+
+    }
+
+    private Vector2 SmellForFruit()
+    {
+
+        ContactFilter2D filter = new ContactFilter2D();
+        List<Collider2D> colliders = new List<Collider2D>();
+
+        filter.SetLayerMask(LayerMask.GetMask("Fruit"));
+
+        smellCollider.Overlap(filter, colliders);
+
+        if (colliders.Count <= 0) return Vector2.zero;
+        else return colliders[0].transform.position;
 
     }
 
