@@ -31,16 +31,30 @@ public class TileGrid : MonoBehaviour
 
 
     private List<Ant> ants = new List<Ant>();
+    private List<Fruit> fruits = new List<Fruit>();
     private List<Vector3Int> holeCenters = new List<Vector3Int>();
 
+    private int fruitsEaten = 0;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
+        ResetRun();
+    }
+
+    private void ResetRun()
+    {
+
+
+        ants = new List<Ant>();
+        fruits = new List<Fruit>();
+        holeCenters = new List<Vector3Int>();
+
         GenerateMap();
         GenerateHoles();
         PlaceObjects();
     }
+
 
     private void PlaceObjects()
     {
@@ -73,21 +87,29 @@ public class TileGrid : MonoBehaviour
         for (int i = 0; i < antAmnt; i++)
         {
             GameObject newAnt = Instantiate(antPrefab);
+            
             newAnt.transform.position = grid.GetCellCenterWorld(holeCenters[holesFilled]);
+
+            Ant ant = newAnt.GetComponent<Ant>();
+            ants.Add(ant);
+
             holesFilled++;
         }
 
         for (int i = 0; i < foodAmnt; i++)
         {
             GameObject newFood = Instantiate(fruitPrefab);
+
             newFood.transform.position = grid.GetCellCenterWorld(holeCenters[holesFilled]);
+
+            Fruit fruit = newFood.GetComponent<Fruit>();
+            fruits.Add(fruit);
+
             holesFilled++;
         }
 
 
-
     }
-
 
 
     private void GenerateMap()
@@ -218,6 +240,12 @@ public class TileGrid : MonoBehaviour
         {
             destroyTilemap.SetTile(tile, null);
         }
+    }
+
+
+    private void EndRun()
+    {
+        foreach (Ant ant in )
     }
 
 }

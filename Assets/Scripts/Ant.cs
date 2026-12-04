@@ -28,6 +28,8 @@ public class Ant : Agent
 
     private Vector2 direction;
 
+    private int fruitsEaten = 0;
+
     private void Start()
     {
 
@@ -89,11 +91,13 @@ public class Ant : Agent
 
         sensor.AddObservation(transform.position); // 1-3: Ant position
 
-        sensor.AddObservation(SmellForFruit()); // 4-6: Fruit position
+        Vector2 fruitPos = SmellForFruit();
+        if (fruitPos == new Vector2(-999, -999)) AddReward(-.0001f);
+        else AddReward(.0001f);
+
+        sensor.AddObservation(fruitPos); // 4-6: Fruit position
         
         sensor.AddObservation(CheckWall() == null ? 0 : 1); // 7: If facing a wall (boolean)
-
-        //sensor.AddObservation(surroundings);
 
         base.CollectObservations(sensor);
     }
@@ -171,15 +175,22 @@ public class Ant : Agent
 
         smellCollider.Overlap(filter, colliders);
 
-        if (colliders.Count <= 0) return Vector2.zero;
+        if (colliders.Count <= 0) return new Vector2(-999, -999);
         else return colliders[0].transform.position;
 
     }
 
-    private void OnTriggerEnter2D(Collider2D collision)
+    public void EatFruit()
     {
-        
+        fruitsEaten++;
+        AddReward(.2f);
     }
 
+    public void SetFinalScore(int totalFruit, int totalFruitEaten, int totalAnts)
+    {
+        if (totalFruit / totalFruitEaten >= 1) SetReward(1 - (fruitsEaten / totalFruit < 1 / totalAnts ? 1 : 0)); // Ant is punished if its total contribution is too low even if all food is found
+        else SetReward(-1 + (1.5f * (fruitsEaten / totalFruit))); // Ant is rewarded based on its contribution relative to the total amount of food on the map
+        EndEpisode();
+    }
 
 }
