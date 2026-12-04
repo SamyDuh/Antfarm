@@ -58,8 +58,6 @@ public class Ant : Agent
         else if (direction.y < 0) newDir.y = -1;
         else newDir.y = 0;
 
-        Debug.Log(newDir);
-
         switch((newDir.x,newDir.y))
         {
             case (0, 1):
@@ -92,6 +90,8 @@ public class Ant : Agent
         sensor.AddObservation(transform.position); // 1-3: Ant position
 
         sensor.AddObservation(SmellForFruit()); // 4-6: Fruit position
+        
+        sensor.AddObservation(CheckWall() == null ? 0 : 1); // 7: If facing a wall (boolean)
 
         //sensor.AddObservation(surroundings);
 
@@ -123,21 +123,30 @@ public class Ant : Agent
     private void BreakWall()
     {
 
-        ContactFilter2D filter = new ContactFilter2D();
-        List<Collider2D> colliders = new List<Collider2D>();
+        Collider2D hit;
+        if ((hit = CheckWall()) == null) return;   
 
-        filter.SetLayerMask(LayerMask.GetMask("DestructableWall"));
-        
-
-        digCollider.Overlap(filter, colliders);
-
-        if (colliders.Count <= 0) return;
-
-        Tilemap destructableTilemap = colliders[0].gameObject.GetComponent<Tilemap>();
+        Tilemap destructableTilemap = hit.gameObject.GetComponent<Tilemap>();
 
         destructableTilemap.SetTile(destructableTilemap.WorldToCell(digCollider.transform.position), null);
 
     }
+
+    private Collider2D CheckWall()
+    {
+        ContactFilter2D filter = new ContactFilter2D();
+        List<Collider2D> colliders = new List<Collider2D>();
+
+        filter.SetLayerMask(LayerMask.GetMask("DestructableWall"));
+
+
+        digCollider.Overlap(filter, colliders);
+
+        if (colliders.Count <= 0) return null;
+        else return colliders[0];
+
+     }
+
 
     private List<Tile> CheckSurroundings()
     {
