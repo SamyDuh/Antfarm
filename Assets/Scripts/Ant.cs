@@ -90,26 +90,31 @@ public class Ant : Agent
 
         //List<Tile> surroundings = CheckSurroundings();
 
-        sensor.AddObservation(transform.position); // 1-3: Ant position
+        sensor.AddObservation((Vector2)transform.position); // 1-2: Ant position
 
         Vector2 fruitPos = SmellForFruit();
-        if (fruitPos == new Vector2(-999, -999)) // 4-6: Fruit position
+        if (fruitPos == new Vector2(-999, -999)) // 3: Ant distance from fruit
         {
             AddReward(-.0001f);
-            sensor.AddObservation(Vector2.zero);
-            sensor.AddObservation(0f);
+            sensor.AddObservation(-1);
+            //sensor.AddObservation(0f);
         }
         else
         {
-            Vector2 relativePosition = fruitPos - (Vector2)transform.position;
+            float distance = Vector2.Distance(fruitPos,transform.position);
 
-            sensor.AddObservation(relativePosition / 10f);
-            sensor.AddObservation(1f); // Fruit detected
+            sensor.AddObservation(distance);
+            print(distance);
+            // sensor.AddObservation(1f); // Fruit detected
 
-            AddReward(.0001f);
+            float normalizedDistance = Mathf.Clamp01(distance / smellRange);
+
+            float reward = 0.0001f * (1f - normalizedDistance);
+
+            AddReward(reward);
         }
         
-        sensor.AddObservation(CheckWall() == null ? 0 : 1); // 7: If facing a wall (boolean)
+        sensor.AddObservation(CheckWall() == null ? 0 : 1); // 4: If facing a wall (boolean)
 
         //base.CollectObservations(sensor);
     }
@@ -184,24 +189,25 @@ public class Ant : Agent
         List<Collider2D> colliders = new List<Collider2D>();
 
         filter.SetLayerMask(LayerMask.GetMask("Fruit"));
+        filter.useTriggers = true;
 
         smellCollider.Overlap(filter, colliders);
 
         if (colliders.Count <= 0) return new Vector2(-999, -999);
-        else return colliders[0].transform.position;
+        else { print("Smellin it");  return colliders[0].transform.position; }
 
     }
 
     public void EatFruit()
     {
         fruitsEaten++;
-        AddReward(.2f);
+        AddReward(1f);
     }
 
     public void SetFinalScore(int totalFruit, int totalFruitEaten, int totalAnts)
     {
-        if (totalFruitEaten / totalFruit >= 1) SetReward(1 - (fruitsEaten / totalFruit < 1 / totalAnts ? 1 : 0)); // Ant is punished if its total contribution is too low even if all food is found
-        else SetReward(-1 + (1.5f * (fruitsEaten / totalFruit))); // Ant is rewarded based on its contribution relative to the total amount of food on the map
+        if (totalFruitEaten / totalFruit >= 1) SetReward(1 - (fruitsEaten / (float)totalFruit < 1 / (float)totalAnts ? 1 : 0)); // Ant is punished if its total contribution is too low even if all food is found
+        else SetReward(-1 + (1.5f * (fruitsEaten / (float)totalFruit))); // Ant is rewarded based on its contribution relative to the total amount of food on the map
         EndEpisode();
     }
 

@@ -190,7 +190,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Unity.ML-Agents::Unity.MLAgents.Policies.BehaviorParameters
   m_BrainParameters:
-    VectorObservationSize: 7
+    VectorObservationSize: 4
     NumStackedVectorObservations: 1
     m_ActionSpec:
       m_NumContinuousActions: 2
@@ -242,7 +242,7 @@ MonoBehaviour:
   moveSpeed: 0.1
   digSpeed: 1
   visionRange: 4
-  smellRange: 5
+  smellRange: 6
   digCollider: {fileID: 1418279807474711851}
   smellCollider: {fileID: 260257477961968610}
 --- !u!61 &8557657679197255905
