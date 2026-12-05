@@ -30,7 +30,7 @@ public class Ant : Agent
 
     private int fruitsEaten = 0;
 
-    private void Start()
+    protected override void Awake()
     {
 
         antSprite = GetComponent<SpriteRenderer>();
@@ -42,6 +42,7 @@ public class Ant : Agent
 
         smellCollider.radius = smellRange;
 
+        base.Awake();
     }
 
 
@@ -92,14 +93,24 @@ public class Ant : Agent
         sensor.AddObservation(transform.position); // 1-3: Ant position
 
         Vector2 fruitPos = SmellForFruit();
-        if (fruitPos == new Vector2(-999, -999)) AddReward(-.0001f);
-        else AddReward(.0001f);
+        if (fruitPos == new Vector2(-999, -999)) // 4-6: Fruit position
+        {
+            AddReward(-.0001f);
+            sensor.AddObservation(Vector2.zero);
+        }
+        else
+        {
+            Vector2 relativePosition = fruitPos - (Vector2)transform.position;
 
-        sensor.AddObservation(fruitPos); // 4-6: Fruit position
+            sensor.AddObservation(relativePosition / 10f);
+            sensor.AddObservation(1f); // Fruit detected
+
+            AddReward(.0001f);
+        }
         
         sensor.AddObservation(CheckWall() == null ? 0 : 1); // 7: If facing a wall (boolean)
 
-        base.CollectObservations(sensor);
+        //base.CollectObservations(sensor);
     }
 
     public override void OnActionReceived(ActionBuffers actions)

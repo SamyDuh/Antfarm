@@ -2,6 +2,7 @@ using NUnit.Framework;
 using UnityEngine;
 using System.Collections.Generic;
 using UnityEngine.Tilemaps;
+using TMPro;
 
 public class TileGrid : MonoBehaviour
 {
@@ -10,6 +11,7 @@ public class TileGrid : MonoBehaviour
     [SerializeField] private int antAmnt = 1;
     [SerializeField] private int foodAmnt = 3;
     [SerializeField] private int holeAmnt = 4;
+    [SerializeField] private float secondsPerRun = 15.0f;
 
     [Header("Generation Parameters")]
     [SerializeField] private float minimumHoleDistance = 5.0f;
@@ -20,6 +22,7 @@ public class TileGrid : MonoBehaviour
     [SerializeField] private Grid grid;
     [SerializeField] private Tilemap destroyTilemap;
     [SerializeField] private TileBase wallTile;
+    [SerializeField] private TextMeshPro timerText;
 
     [Header("Prefabs")]
     [SerializeField] private GameObject antPrefab;
@@ -35,6 +38,10 @@ public class TileGrid : MonoBehaviour
     private List<Vector3Int> holeCenters = new List<Vector3Int>();
 
     private int fruitsEaten = 0;
+
+    private float timeLeft = 0;
+
+    private bool timerRunning = false;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -55,6 +62,17 @@ public class TileGrid : MonoBehaviour
         PlaceObjects();
     }
 
+    private void Update()
+    {
+        if (!timerRunning) return;
+
+        timeLeft = Mathf.Max(timeLeft -Time.deltaTime,0.0f);
+
+
+
+        if (timeLeft < 0) EndRun();
+
+    }
 
     private void PlaceObjects()
     {
@@ -84,7 +102,7 @@ public class TileGrid : MonoBehaviour
 
         int holesFilled = 0;
 
-        for (int i = 0; i < antAmnt; i++)
+        for (int i = 0; i < trueAntAmnt; i++)
         {
             GameObject newAnt = Instantiate(antPrefab);
             
@@ -96,7 +114,7 @@ public class TileGrid : MonoBehaviour
             holesFilled++;
         }
 
-        for (int i = 0; i < foodAmnt; i++)
+        for (int i = 0; i < trueFoodAmnt; i++)
         {
             GameObject newFood = Instantiate(fruitPrefab);
 
@@ -106,6 +124,12 @@ public class TileGrid : MonoBehaviour
             fruits.Add(fruit);
 
             holesFilled++;
+        }
+
+
+        foreach (Fruit fruit in fruits)
+        {
+            fruit.FruitEaten += EatFruit;
         }
 
 
@@ -196,7 +220,7 @@ public class TileGrid : MonoBehaviour
             Vector3Int.right
         };
 
-            // Shuffle the directions slightly for a less predictable shape
+            // Shuffle the directions slightly
             for (int i = 0; i < directions.Length; i++)
             {
                 int randomDirection = Random.Range(i, directions.Length);
@@ -243,9 +267,32 @@ public class TileGrid : MonoBehaviour
     }
 
 
+    private void EatFruit(Fruit fruit)
+    {
+
+        fruits.Remove(fruit);
+        fruit.FruitEaten -= EatFruit;
+        Destroy(fruit.gameObject);
+
+        fruitsEaten++;
+
+        if (fruitsEaten >= fruits.Count) { fruits.Clear(); EndRun(); }
+    }
+
     private void EndRun()
     {
-        foreach (Ant ant in )
+
+        timerRunning = false;
+
+        foreach (Ant ant in ants)
+        {
+            ant.SetFinalScore(foodAmnt, fruitsEaten, antAmnt);
+            Destroy(ant.gameObject);
+        }
+
+        ants.Clear();
+        ResetRun();
+
     }
 
 }
