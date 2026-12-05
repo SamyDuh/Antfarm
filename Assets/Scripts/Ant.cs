@@ -97,6 +97,7 @@ public class Ant : Agent
         {
             AddReward(-.0001f);
             sensor.AddObservation(Vector2.zero);
+            sensor.AddObservation(0f);
         }
         else
         {
@@ -199,7 +200,7 @@ public class Ant : Agent
 
     public void SetFinalScore(int totalFruit, int totalFruitEaten, int totalAnts)
     {
-        if (totalFruit / totalFruitEaten >= 1) SetReward(1 - (fruitsEaten / totalFruit < 1 / totalAnts ? 1 : 0)); // Ant is punished if its total contribution is too low even if all food is found
+        if (totalFruitEaten / totalFruit >= 1) SetReward(1 - (fruitsEaten / totalFruit < 1 / totalAnts ? 1 : 0)); // Ant is punished if its total contribution is too low even if all food is found
         else SetReward(-1 + (1.5f * (fruitsEaten / totalFruit))); // Ant is rewarded based on its contribution relative to the total amount of food on the map
         EndEpisode();
     }

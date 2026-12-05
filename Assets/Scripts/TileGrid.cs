@@ -3,6 +3,7 @@ using UnityEngine;
 using System.Collections.Generic;
 using UnityEngine.Tilemaps;
 using TMPro;
+using Unity.VisualScripting;
 
 public class TileGrid : MonoBehaviour
 {
@@ -22,7 +23,7 @@ public class TileGrid : MonoBehaviour
     [SerializeField] private Grid grid;
     [SerializeField] private Tilemap destroyTilemap;
     [SerializeField] private TileBase wallTile;
-    [SerializeField] private TextMeshPro timerText;
+    [SerializeField] private TextMeshProUGUI timerText;
 
     [Header("Prefabs")]
     [SerializeField] private GameObject antPrefab;
@@ -52,6 +53,7 @@ public class TileGrid : MonoBehaviour
     private void ResetRun()
     {
 
+        fruitsEaten = 0;
 
         ants = new List<Ant>();
         fruits = new List<Fruit>();
@@ -60,17 +62,25 @@ public class TileGrid : MonoBehaviour
         GenerateMap();
         GenerateHoles();
         PlaceObjects();
+
+        timeLeft = secondsPerRun;
+        timerRunning = true;
+
     }
 
     private void Update()
     {
         if (!timerRunning) return;
 
-        timeLeft = Mathf.Max(timeLeft -Time.deltaTime,0.0f);
+        timeLeft = Mathf.Max(timeLeft -Time.unscaledDeltaTime,0.0f);
 
+        int minutes = Mathf.FloorToInt(timeLeft / 60f);
+        int seconds = Mathf.FloorToInt(timeLeft % 60f);
+        int milliseconds = Mathf.FloorToInt((timeLeft * 100f) % 100f);
 
+        timerText.text = $"{minutes:00}:{seconds:00}:{milliseconds:00}";
 
-        if (timeLeft < 0) EndRun();
+        if (timeLeft <= 0) EndRun();
 
     }
 
@@ -271,12 +281,13 @@ public class TileGrid : MonoBehaviour
     {
 
         fruits.Remove(fruit);
+
         fruit.FruitEaten -= EatFruit;
         Destroy(fruit.gameObject);
 
         fruitsEaten++;
 
-        if (fruitsEaten >= fruits.Count) { fruits.Clear(); EndRun(); }
+        if (fruits.Count <= 0) { fruits.Clear(); EndRun(); }
     }
 
     private void EndRun()
@@ -290,6 +301,13 @@ public class TileGrid : MonoBehaviour
             Destroy(ant.gameObject);
         }
 
+
+        foreach (Fruit fruit in fruits)
+        {
+            Destroy(fruit.gameObject);
+        }
+
+        fruits.Clear();
         ants.Clear();
         ResetRun();
 

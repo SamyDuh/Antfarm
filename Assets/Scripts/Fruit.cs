@@ -9,11 +9,11 @@ public class Fruit : MonoBehaviour
     private void OnTriggerEnter2D(Collider2D collider)
     {
 
-        print("HELLO IM COLLIDED");
-
-
         if (collider.CompareTag("Ant"))
         {
+
+            Debug.Log("Fruit eaten:" + collider.gameObject.name);
+
             Ant ant = collider.gameObject.GetComponent<Ant>();
             ant.EatFruit();
             FruitEaten?.Invoke(this);
